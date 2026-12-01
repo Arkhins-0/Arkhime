@@ -146,17 +146,25 @@ class MainActivity : AppCompatActivity() {
         rescueLayoutParams.topMargin = 11 * offset / 12
         binding.rescueModeIcon.layoutParams = rescueLayoutParams
 
-      
-        fun syncRescueIconMargin(incognitoOn: Boolean) {
-            val p = binding.rescueModeIcon.layoutParams as ViewGroup.MarginLayoutParams
-            p.marginStart = if (incognitoOn) {
-                (54f * resources.displayMetrics.density).toInt()
-            } else {
-                (16f * resources.displayMetrics.density).toInt()
-            }
-            binding.rescueModeIcon.layoutParams = p
+        binding.offlineModeIcon.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = 11 * offset / 12
         }
-        syncRescueIconMargin(PrefManager.getVal(PrefName.Incognito))
+
+        // The mode icons sit in a row at the top left: incognito, then rescue, then offline.
+        // Each one moves up to fill the place of an icon before it that is not showing.
+        fun syncModeIconMargins(incognitoOn: Boolean) {
+            val step = (38f * resources.displayMetrics.density).toInt()
+            var start = (16f * resources.displayMetrics.density).toInt()
+            if (incognitoOn) start += step
+            binding.rescueModeIcon.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                marginStart = start
+            }
+            if (PrefManager.getVal<Boolean>(PrefName.RescueMode)) start += step
+            binding.offlineModeIcon.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                marginStart = start
+            }
+        }
+        syncModeIconMargins(PrefManager.getVal(PrefName.Incognito))
 
         incognitoLiveData = PrefManager.getLiveVal(
             PrefName.Incognito,
@@ -173,7 +181,7 @@ class MainActivity : AppCompatActivity() {
                 slideDownAnim.duration = 200
                 slideDownAnim.start()
                 binding.incognito.visibility = View.VISIBLE
-                if (PrefManager.getVal<Boolean>(PrefName.RescueMode)) syncRescueIconMargin(true)
+                syncModeIconMargins(true)
             } else {
                 val slideUpAnim = ObjectAnimator.ofFloat(
                     binding.incognito,
@@ -185,7 +193,7 @@ class MainActivity : AppCompatActivity() {
                 slideUpAnim.start()
                 Handler(Looper.getMainLooper()).postDelayed({
                     binding.incognito.visibility = View.GONE
-                    if (PrefManager.getVal<Boolean>(PrefName.RescueMode)) syncRescueIconMargin(false)
+                    syncModeIconMargins(false)
                 }, 200)
             }
         }
@@ -193,7 +201,7 @@ class MainActivity : AppCompatActivity() {
         val rescueModeLiveData = PrefManager.getLiveVal(PrefName.RescueMode, false).asLiveBool()
         rescueModeLiveData.observe(this) {
             if (it) {
-                syncRescueIconMargin(PrefManager.getVal(PrefName.Incognito))
+                syncModeIconMargins(PrefManager.getVal(PrefName.Incognito))
                 val slideDownAnim = ObjectAnimator.ofFloat(
                     binding.rescueModeIcon,
                     View.TRANSLATION_Y,
@@ -227,6 +235,40 @@ class MainActivity : AppCompatActivity() {
             overridePendingTransition(0, 0)
             finish()
             overridePendingTransition(0, 0)
+        }
+        // Offline mode hides the sources on media pages, so it shows here while it is on.
+        // Tapping the icon turns it off.
+        val offlineModeLiveData = PrefManager.getLiveVal(PrefName.OfflineMode, false).asLiveBool()
+        offlineModeLiveData.observe(this) {
+            if (it) {
+                syncModeIconMargins(PrefManager.getVal(PrefName.Incognito))
+                val slideDownAnim = ObjectAnimator.ofFloat(
+                    binding.offlineModeIcon,
+                    View.TRANSLATION_Y,
+                    -(200f + statusBarHeight),
+                    0f
+                )
+                slideDownAnim.duration = 200
+                slideDownAnim.start()
+                binding.offlineModeIcon.visibility = View.VISIBLE
+            } else {
+                val slideUpAnim = ObjectAnimator.ofFloat(
+                    binding.offlineModeIcon,
+                    View.TRANSLATION_Y,
+                    0f,
+                    -(200f + statusBarHeight)
+                )
+                slideUpAnim.duration = 200
+                slideUpAnim.start()
+                Handler(Looper.getMainLooper()).postDelayed(
+                    { binding.offlineModeIcon.visibility = View.GONE },
+                    200
+                )
+            }
+        }
+        binding.offlineModeIcon.setOnClickListener {
+            PrefManager.setVal(PrefName.OfflineMode, false)
+            snackString(getString(R.string.offline_mode_off))
         }
         incognitoNotification(this)
 

@@ -77,4 +77,26 @@
             tools:ignore="ContentDescription" />
     </androidx.cardview.widget.CardView>
 
+    <androidx.cardview.widget.CardView
+        android:id="@+id/offlineModeIcon"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_gravity="start|top"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/offline_mode"
+        android:translationZ="7dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="?attr/colorPrimaryContainer"
+        app:cardCornerRadius="12dp">
+
+        <androidx.constraintlayout.utils.widget.ImageFilterView
+            android:id="@+id/offlineModeImage"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_download_24"
+            app:tint="?attr/colorOnPrimaryContainer"
+            tools:ignore="ContentDescription" />
+    </androidx.cardview.widget.CardView>
+
 </FrameLayout>

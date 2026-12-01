@@ -16,11 +16,6 @@ import com.arkhins.arkhime.connections.anilist.Anilist
 import com.arkhins.arkhime.connections.mal.MAL
 import com.arkhins.arkhime.databinding.BottomSheetSettingsBinding
 import com.arkhins.arkhime.getThemeColor
-import com.arkhins.arkhime.home.AnimeFragment
-import com.arkhins.arkhime.home.HomeFragment
-import com.arkhins.arkhime.home.LoginFragment
-import com.arkhins.arkhime.home.MangaFragment
-import com.arkhins.arkhime.home.NoInternet
 import com.arkhins.arkhime.incognitoNotification
 import com.arkhins.arkhime.loadImage
 import com.arkhins.arkhime.snackString
@@ -34,11 +29,6 @@ import com.arkhins.arkhime.startMainActivity
 import com.arkhins.arkhime.openLinkInCustomTab
 import com.arkhins.arkhime.util.customAlertDialog
 import eu.kanade.tachiyomi.util.system.getSerializableCompat
-import com.arkhins.arkhime.download.anime.OfflineAnimeFragment
-import com.arkhins.arkhime.download.manga.OfflineMangaFragment
-import com.arkhins.arkhime.offline.OfflineFragment
-import java.util.Timer
-import kotlin.concurrent.schedule
 
 class SettingsDialogFragment : BottomSheetDialogFragment() {
     private var _binding: BottomSheetSettingsBinding? = null
@@ -144,60 +134,12 @@ class SettingsDialogFragment : BottomSheetDialogFragment() {
             }
         }
 
-        // Restored from Dantotsu: Offline mode switch and Extensions button
+        // Offline mode only changes what media pages show (downloads instead of sources), so the
+        // switch stays on the current page; the icon on the main screen shows that it is on.
         binding.settingsDownloads.isChecked = PrefManager.getVal(PrefName.OfflineMode)
         binding.settingsDownloads.setOnCheckedChangeListener { _, isChecked ->
-            Timer().schedule(300) {
-                when (pageType) {
-                    PageType.MANGA -> {
-                        val intent = Intent(activity, NoInternet::class.java)
-                        intent.putExtra(
-                            "FRAGMENT_CLASS_NAME",
-                            OfflineMangaFragment::class.java.name
-                        )
-                        startActivity(intent)
-                    }
-
-                    PageType.ANIME -> {
-                        val intent = Intent(activity, NoInternet::class.java)
-                        intent.putExtra(
-                            "FRAGMENT_CLASS_NAME",
-                            OfflineAnimeFragment::class.java.name
-                        )
-                        startActivity(intent)
-                    }
-
-                    PageType.HOME -> {
-                        val intent = Intent(activity, NoInternet::class.java)
-                        intent.putExtra("FRAGMENT_CLASS_NAME", OfflineFragment::class.java.name)
-                        startActivity(intent)
-                    }
-
-                    PageType.OfflineMANGA -> {
-                        val intent = Intent(activity, MainActivity::class.java)
-                        intent.putExtra("FRAGMENT_CLASS_NAME", MangaFragment::class.java.name)
-                        startActivity(intent)
-                    }
-
-                    PageType.OfflineHOME -> {
-                        val intent = Intent(activity, MainActivity::class.java)
-                        intent.putExtra(
-                            "FRAGMENT_CLASS_NAME",
-                            if (Anilist.token != null) HomeFragment::class.java.name else LoginFragment::class.java.name
-                        )
-                        startActivity(intent)
-                    }
-
-                    PageType.OfflineANIME -> {
-                        val intent = Intent(activity, MainActivity::class.java)
-                        intent.putExtra("FRAGMENT_CLASS_NAME", AnimeFragment::class.java.name)
-                        startActivity(intent)
-                    }
-                }
-
-                dismiss()
-                PrefManager.setVal(PrefName.OfflineMode, isChecked)
-            }
+            PrefManager.setVal(PrefName.OfflineMode, isChecked)
+            dismiss()
         }
 
         binding.settingsExtensionSettings.setSafeOnClickListener {
