@@ -84,7 +84,7 @@ class AddonDownloader {
                                     { error -> installerSteps.onError(error) {} },
                                     { installerSteps.onComplete {} }
                                 )
-                        } else openLinkInBrowser("https://github.com/repos/$repo/releases/tag/v$version")
+                        } else openLinkInBrowser("https://github.com/$repo/releases/tag/v$version")
                     }
                 } catch (e: Exception) {
                     logError(e)
