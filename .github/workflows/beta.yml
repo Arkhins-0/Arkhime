@@ -76,12 +76,6 @@ jobs:
           PREV=$(git tag --list 'beta-v*' --sort=-creatordate | grep -vx "$TAG" | head -1)
           { echo "## Changes"; git log --no-merges --format='- %s' --max-count=40 ${PREV:+$PREV..}"$TAG"; } > NOTES.md
           cat NOTES.md
-          # The same list for notify.sh (Telegram): one line, newlines escaped
-          FORMAT="● %s ~%an [֍](https://github.com/${{ github.repository }}/commit/%H)"
-          LOG=$(git log --no-merges --pretty=format:"$FORMAT" --max-count=20 ${PREV:+$PREV..}"$TAG")
-          LOG="${LOG//'%'/'%25'}"
-          LOG="${LOG//$'\n'/'%0A'}"
-          echo "COMMIT_LOG=${LOG}" >> $GITHUB_ENV
 
       - name: Publish the beta pre-release
         env:
@@ -89,18 +83,3 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           gh release create "$TAG" dist/*.apk --title "Arkhime Beta ${TAG#beta-}" --notes-file NOTES.md --prerelease
-
-      - name: Post the APK to Telegram
-        # Telegram is optional: a failed post must not fail the beta
-        continue-on-error: true
-        shell: bash
-        env:
-          VERSION: ${{ github.ref_name }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          APK_PATH=$(ls dist/*universal*.apk | head -1)
-          CHECKSUM=$(sha256sum "$APK_PATH" | awk '{print $1}')
-          export APK_PATH CHECKSUM
-          chmod +x workflowscripts/notify.sh
-          ./workflowscripts/notify.sh

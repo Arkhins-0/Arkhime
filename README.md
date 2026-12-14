@@ -106,7 +106,7 @@ git tag beta-v1.0.3
 git push origin beta-v1.0.3
 ```
 
-Required repository secrets: `KEYSTORE_FILE` (the keystore, base64-encoded), `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. The optional `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` let the beta workflow post each beta to Telegram.
+Required repository secrets: `KEYSTORE_FILE` (the keystore, base64-encoded), `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`.
 
 ## Contributing
 
